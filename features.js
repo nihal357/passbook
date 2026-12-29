@@ -91,7 +91,7 @@ function decorate(){const [y,m]=M().split('-').map(Number);
   const form=$('#exp'),on=tab==='Expenses'&&!settings&&!imp;if(!on||!form)sheet=false;
   document.body.classList.toggle('sheet',sheet);
   if(form)form.insertAdjacentHTML('afterbegin',`<div class="wide row"><b>${edit?'Edit expense':'Add expense'}</b><button type="button" class="mini" data-go="close">✕ Close</button></div>`);
-  if(on)$('#view').insertAdjacentHTML('beforeend','<button type="button" class="fab" data-go="add" aria-label="Add expense">+</button>');
+  if(on)$('#view').insertAdjacentHTML('beforeend','<button type="button" class="fab" data-go="add" aria-label="Add expense">'+svg('M12 5v14|M5 12h14')+'</button>');
   document.querySelectorAll('#view .row').forEach(r=>{if(r.querySelector('[data-act=edit]'))r.tabIndex=0});
   empty('No expenses yet. Add your first one above.','Add expense','add');
   empty('No expenses this month.','Add expense','add');
