@@ -86,12 +86,12 @@ Savings:'M4 7h16v13H4z|M4 7l11-4v4|M16 13h.1',Invest:'M3 17l6-6 4 4 8-8|M15 7h6v
 const GEAR=svg('M4 7h16|M4 17h16|M9 4v6|M15 14v6');
 let sheet=false;
 const bar=document.createElement('span');bar.id='bar';
-bar.innerHTML=`<button type="button" data-step="-1" aria-label="Previous month">‹</button><b id="mlabel"></b><button type="button" data-step="1" aria-label="Next month">›</button><button type="button" data-act="settings" aria-label="Settings">${GEAR}</button>`;
+bar.innerHTML=`<span class="step"><button type="button" data-step="-1" aria-label="Previous month">${svg('M15 5l-7 7 7 7')}</button><b id="mlabel"></b><button type="button" data-step="1" aria-label="Next month">${svg('M9 5l7 7-7 7')}</button></span><button type="button" data-act="settings" aria-label="Settings">${GEAR}</button>`;
 document.querySelector('header [data-act=settings]')?.remove();$('header>span').hidden=true;$('header').append(bar);
 function empty(text,label,go){const el=[...document.querySelectorAll('#view .card, #view p')].find(e=>e.textContent.trim()===text);if(!el)return;
   el.classList.add('empty');el.innerHTML=`${svg('M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z|M5 19a2 2 0 0 1 2-2h12|M9 8h6')}<p>${text.replace(' above','')}</p><button type="button" class="main" data-go="${go}">${label}</button>`}
 function decorate(){const [y,m]=M().split('-').map(Number);
-  $('#mlabel').textContent=new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'short',year:'2-digit'});
+  $('#mlabel').textContent=new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'short',year:'numeric'});
   document.documentElement.dataset.accent=db.accent||'Blue';
   const form=$('#exp'),on=tab==='Expenses'&&!settings&&!imp;if(!on||!form)sheet=false;
   document.body.classList.toggle('sheet',sheet);
@@ -119,4 +119,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');
   else if(act==='edit'&&tab==='Expenses'){sheet=true;render()}
   else if(t&&sheet){sheet=false;render()}});
 document.addEventListener('submit',e=>{if(e.target.id==='exp'&&+new FormData(e.target).get('a')>0){sheet=false;render()}});
+// Budget and Savings layouts.
+const meter=(v,max,tone='')=>`<div class="meter ${tone}"><i style="width:${max>0?Math.min(100,Math.max(0,v/max*100)):0}%"></i></div>`;
+const tile=(label,n)=>`<div class="tile"><small>${label}</small><b>${R(n)}</b></div>`;
+views.Budget=()=>{const m=M(),l=inM(db.exp,m),spent=sum(l),total=CATS.reduce((t,c)=>t+(db.bud[c]||0),0),left=total-spent;
+  const [y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate()-+today().slice(8)+1;
+  const note=!total?'Set limits below to start.':left<0?`Over budget by ${R(-left)}`:`${R(left)} left`+(m===today().slice(0,7)?`, about ${R(Math.floor(left/days))} a day`:'');
+  const state=(s,b)=>!b?'':s>b?'over':s>=b*.8?'near':'ok';
+  const order=[...CATS].sort((a,b)=>(db.bud[b]?1:0)-(db.bud[a]?1:0));
+  return `<div class="hero">Spent of ${R(total)} budget<div class="big">${R(spent)}</div>${meter(spent,total,left<0?'over':'')}${note}</div>
+  <form id="bud">${order.map(c=>{const s=sum(l.filter(x=>x.c===c)),b=db.bud[c]||0,st=state(s,b);
+    return `<div class="wide line"><span class="dot">${ICON[c]}</span><div><b>${c}</b><small class="${st}">${R(s)} spent${st==='over'?', over by '+R(s-b):b?', '+R(b-s)+' left':''}</small></div><input name="${c}" ${money} value="${b||''}" placeholder="Limit" aria-label="${c} limit">${b?meter(s,b,st):''}</div>`}).join('')}<button class="main wide">Save budget</button></form>`};
+views.Savings=()=>{const m=M(),inc=db.inc[m]||0,spent=sum(inM(db.exp,m)),saved=inc-spent,inv=sum(inM(db.tx,m)),pct=inc?Math.round(saved/inc*100):0;
+  const months=[...new Set([...Object.keys(db.inc),...db.exp.map(x=>x.d.slice(0,7))])].filter(k=>db.inc[k]).sort().reverse().slice(0,6);
+  const name=k=>new Date(k+'-01T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'});
+  return `<div class="hero center">${inc?`<div class="ring" style="--p:${Math.max(0,Math.min(100,pct))}"><span>${pct}%</span></div>Saved this month<div class="big">${R(saved)}</div>${saved<0?'You spent more than you earned.':'Left after investing: '+R(saved-inv)}`:'Add this month’s income below to see your savings.'}</div>
+  <div class="tiles">${tile('Income',inc)}${tile('Spent',spent)}${tile('Invested',inv)}</div>
+  <details class="card" ${inc?'':'open'}><summary>${inc?'Change income':'Add income'}</summary><form id="inc">${field('Income for this month (₹)','a',money+' required',inc||'')}<button class="main">Save income</button></form></details>
+  ${months.length?`<h2>Month by month</h2><div class="card">${months.map(k=>{const s=db.inc[k]-sum(inM(db.exp,k));return row(name(k),R(s),tone(s))+meter(s,db.inc[k],'ok')}).join('')}</div>`:''}
+  <h2>Goals</h2>${(db.goals||[]).map(g=>{const p=g.target?Math.min(100,Math.round(g.saved/g.target*100)):0;return `<div class="card">${row(`<b>${esc(g.n)}</b>`,p+'%')}${meter(g.saved,g.target,'ok')}<small>${R(g.saved)} of ${R(g.target)}${g.saved>=g.target?', goal reached':', '+R(g.target-g.saved)+' to go'}</small><br>${btn('goaladd',g.id,'Add money')}${btn('goaldel',g.id,'Delete')}</div>`}).join('')}
+  <details class="card" ${(db.goals||[]).length?'':'open'}><summary>New goal</summary><form id="goal">${field('Goal name','n','required')}${field('Target (₹)','target',money+' required')}<button class="main wide">Add goal</button></form></details>`};
 render();lock();

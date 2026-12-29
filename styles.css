@@ -57,3 +57,18 @@ body.sheet #exp{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:20;m
 body.sheet .fab{display:none}main{padding-bottom:80px}
 .empty{text-align:center}.empty>.ic{width:56px;height:56px;color:var(--mute)}
 [aria-pressed=true]{background:var(--blue);color:#fff}
+.meter{height:8px;border-radius:8px;background:#8884;overflow:hidden;margin:6px 0;grid-column:1/-1}.meter i{display:block;height:100%;border-radius:8px;background:#ffd166}
+.card .meter i,form .meter i{background:#2a9d70}.meter.near i{background:#e9a23b!important}.meter.over i{background:#e0574c!important}
+#bud{display:block;padding:4px 12px 12px}#bud .line{display:grid;grid-template-columns:36px 1fr 96px;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#bud .line small{display:block}#bud input{width:100%;text-align:right}#bud button{width:100%;margin-top:12px}small.near{color:#a86500}small.over{color:var(--bad)}:root[data-theme=dark] small.near{color:#ffc259}
+.dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2a9d7026}
+.center{text-align:center}.ring{width:112px;height:112px;margin:0 auto 10px;border-radius:50%;background:conic-gradient(#ffd166 calc(var(--p)*1%),#fff3 0);display:flex;align-items:center;justify-content:center}
+.ring span{width:88px;height:88px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font:700 22px system-ui}
+.tiles{display:flex;gap:8px;margin-bottom:10px}.tile{flex:1;min-width:0;background:var(--card);border-radius:14px;padding:10px;text-align:center;box-shadow:0 2px 10px #0b253a1a}.tile b{display:block;font-size:14px;overflow-wrap:anywhere}
+details.card>summary{padding:2px 0}details.card form{box-shadow:none;padding:10px 0 0;margin:0;background:none}details.card>summary::before{content:'+ '}details.card[open]>summary::before{content:'− '}
+details.card>summary{list-style:none}details.card>summary::-webkit-details-marker{display:none}
+header{align-items:center;gap:6px;padding-left:12px;padding-right:8px}header h1{display:flex;align-items:center;font-size:16px;line-height:1}
+#bar{gap:4px}#bar .step{display:flex;align-items:center;background:#ffffff1f;border-radius:20px}
+#bar button{display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;line-height:1}#bar .ic{width:18px;height:18px;vertical-align:0}
+#bar b{min-width:64px;text-align:center;line-height:32px}
+@media(max-width:340px){header h1{font-size:14px}header h1 img{display:none}}
