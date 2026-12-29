@@ -2,7 +2,7 @@
 const card=(h)=>`<div class="card">${h}</div>`;
 let query='';
 function alerts(){const l=inM(db.exp,M());return CATS.map(c=>{const b=db.bud[c],s=sum(l.filter(x=>x.c===c));
-  return b&&s>=b*.8?`<div class="row ${s>b?'bad':''}">⚠️ ${c}: ${s>b?'over limit':Math.round(s/b*100)+'% used'} (${R(s)} of ${R(b)})</div>`:''}).join('')}
+  return b&&s>=b*.8?`<div class="row ${s>b?'bad':''}">${svg('M12 3l10 18H2z|M12 10v4|M12 18h.1')} ${c}: ${s>b?'over limit':Math.round(s/b*100)+'% used'} (${R(s)} of ${R(b)})</div>`:''}).join('')}
 function found(){const q=query.trim().toLowerCase();if(!q)return'';
   const l=db.exp.filter(x=>`${x.n} ${x.c} ${x.a} ${x.d}`.toLowerCase().includes(q.replace(/[₹,]/g,''))).sort((a,b)=>b.d.localeCompare(a.d));
   return `<p><small>${l.length} found, total ${R(sum(l))}${l.length>50?', showing latest 50':''}</small></p>`+l.slice(0,50).map(x=>row(`${esc(x.n||x.c)} <small>${esc(x.d)} ${esc(x.c)}</small><br>${btn('edit',x.id,'Edit')}${btn('del',x.id,'Delete')}`,R(x.a))).join('')}
@@ -48,7 +48,7 @@ function lock(){if(!getPin()||$('#lock'))return;const d=document.createElement('
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000)lock()});
 const plain=render;
 render=()=>{plain();
-  if(Date.now()-db.backup>30*864e5&&(db.exp.length||db.tx.length))$('#view').insertAdjacentHTML('afterbegin',card(`⚠️ ${db.backup?'Last backup was '+Math.floor((Date.now()-db.backup)/864e5)+' days ago.':'You have not backed up yet.'}<br>${btn('share','','Share backup')}`));  if(!settings)return;
+  if(Date.now()-db.backup>30*864e5&&(db.exp.length||db.tx.length))$('#view').insertAdjacentHTML('afterbegin',card(`${svg('M12 3l10 18H2z|M12 10v4|M12 18h.1')} ${db.backup?'Last backup was '+Math.floor((Date.now()-db.backup)/864e5)+' days ago.':'You have not backed up yet.'}<br>${btn('share','','Share backup')}`));  if(!settings)return;
   const group=(title,h,note='')=>`<h2>${title}</h2>${note?`<p><small>${note}</small></p>`:''}${card(h)}`;
   $('#view').innerHTML=`<div class="row"><b>Settings</b>${btn('closeset','','✕ Close')}</div>`
     +group('Backup',btn('share','','Share backup')+btn('export','','Export backup')+btn('import','','Import backup')+'<input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>','Saves all your data, except the PIN.')
@@ -76,4 +76,47 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button[dat
     else{const p=prompt('Choose a PIN of 4 to 6 digits. There is no way to recover it.');if(p===null)return;if(!/^\d{4,6}$/.test(p))return alert('Use 4 to 6 digits.');if(prompt('Enter the PIN again')!==p)return alert('The PINs did not match.');localStorage.setItem(PIN,await hash(p))}
     return render()}
   else return;save();render()});
+// Design: matching icons, + button sheet, compact header, tap-to-edit, colours, empty screens.
+const svg=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p.split('|').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+Object.entries({Food:'M7 3v18|M4 3v5a3 3 0 0 0 6 0V3|M18 21V3c-3 2-4 6-3 10h3',Groceries:'M3 4h3l2 11h10l2-8H7|M9 20h.1|M17 20h.1',Rent:'M3 11l9-8 9 8|M5 10v11h14V10',
+Travel:'M5 17V6c0-4 14-4 14 0v11z|M5 11h14|M8 20v-3|M16 20v-3',Bills:'M13 2L4 14h7l-1 8 9-12h-7z',Shopping:'M5 8h14l-1 13H6z|M9 8V6a3 3 0 0 1 6 0v2',Health:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+Education:'M2 9l10-5 10 5-10 5z|M6 11v5c3 3 9 3 12 0v-5',EMI:'M3 9l9-6 9 6z|M6 12v6|M12 12v6|M18 12v6|M3 21h18',Other:'M5 12h.1|M12 12h.1|M19 12h.1',
+Expenses:'M6 3h12v18l-3-2-3 2-3-2-3 2z|M9 8h6|M9 12h6',Summary:'M5 21V11|M12 21V4|M19 21v-7',Budget:'M12 3a9 9 0 1 0 9 9|M12 8a4 4 0 1 0 4 4|M12 12l8-8',
+Savings:'M4 7h16v13H4z|M4 7l11-4v4|M16 13h.1',Invest:'M3 17l6-6 4 4 8-8|M15 7h6v6'}).forEach(([k,p])=>ICON[k]=svg(p));
+const GEAR=svg('M4 7h16|M4 17h16|M9 4v6|M15 14v6');
+let sheet=false;
+const bar=document.createElement('span');bar.id='bar';
+bar.innerHTML=`<button type="button" data-step="-1" aria-label="Previous month">‹</button><b id="mlabel"></b><button type="button" data-step="1" aria-label="Next month">›</button><button type="button" data-act="settings" aria-label="Settings">${GEAR}</button>`;
+document.querySelector('header [data-act=settings]')?.remove();$('header>span').hidden=true;$('header').append(bar);
+function empty(text,label,go){const el=[...document.querySelectorAll('#view .card, #view p')].find(e=>e.textContent.trim()===text);if(!el)return;
+  el.classList.add('empty');el.innerHTML=`${svg('M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z|M5 19a2 2 0 0 1 2-2h12|M9 8h6')}<p>${text.replace(' above','')}</p><button type="button" class="main" data-go="${go}">${label}</button>`}
+function decorate(){const [y,m]=M().split('-').map(Number);
+  $('#mlabel').textContent=new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'short',year:'2-digit'});
+  document.documentElement.dataset.accent=db.accent||'Blue';
+  const form=$('#exp'),on=tab==='Expenses'&&!settings&&!imp;if(!on||!form)sheet=false;
+  document.body.classList.toggle('sheet',sheet);
+  if(form)form.insertAdjacentHTML('afterbegin',`<div class="wide row"><b>${edit?'Edit expense':'Add expense'}</b><button type="button" class="mini" data-go="close">✕ Close</button></div>`);
+  if(on)$('#view').insertAdjacentHTML('beforeend','<button type="button" class="fab" data-go="add" aria-label="Add expense">+</button>');
+  document.querySelectorAll('#view .row').forEach(r=>{if(r.querySelector('[data-act=edit]'))r.tabIndex=0});
+  empty('No expenses yet. Add your first one above.','Add expense','add');
+  empty('No expenses this month.','Add expense','add');
+  empty('Nothing added for this month.','Add investment','invest');
+  empty('Enter this month’s income to see your savings.','Enter income','inc');
+  if(settings){const pick=(title,attr,list,cur)=>`<h2>${title}</h2><div class="card">${list.map(v=>`<button type="button" class="mini" data-${attr}="${v}" aria-pressed="${v===cur}">${v}</button>`).join('')}</div>`;
+    $('#view').insertAdjacentHTML('beforeend',pick('Appearance','look',['Auto','Light','Dark'],db.theme||'Auto')+pick('Colour','accent',['Blue','Green','Purple'],db.accent||'Blue'))}}
+const before=render;render=()=>{before();decorate()};
+const toRow=e=>e.target.closest('.row')?.querySelector('[data-act=edit]')&&e.target.closest('.row');
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('row'))toRow(e).classList.toggle('show');
+  if(e.key==='Escape'&&sheet){sheet=false;edit=null;render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');
+  if(!b){const r=toRow(e);if(r)r.classList.toggle('show');return}
+  const {step,go,look,accent,act,tab:t}=b.dataset;
+  if(step){const [y,m]=M().split('-').map(Number);$('#month').value=new Date(y,m-1+ +step,1).toLocaleDateString('en-CA').slice(0,7);$('#month').dispatchEvent(new Event('change',{bubbles:true}))}
+  else if(look||accent){if(look)db.theme=look;else db.accent=accent;save();render()}
+  else if(go==='add'){if(tab!=='Expenses'){tab='Expenses'}edit=null;sheet=true;render();$('#exp [name=a]').focus()}
+  else if(go==='close'){sheet=false;edit=null;render()}
+  else if(go){$(`#${go} [name=a]`).focus()}
+  else if(act==='edit'&&tab==='Expenses'){sheet=true;render()}
+  else if(t&&sheet){sheet=false;render()}});
+document.addEventListener('submit',e=>{if(e.target.id==='exp'&&+new FormData(e.target).get('a')>0){sheet=false;render()}});
 render();lock();

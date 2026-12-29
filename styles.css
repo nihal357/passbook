@@ -45,3 +45,15 @@ label,small,.mini,.chips span{font-size:13px}input,select,button.main,.legend{fo
 summary{cursor:pointer;font-weight:600}
 summary>span::before{content:'▸ '}details[open]>summary>span::before{content:'▾ '}
 #invest{grid-template-columns:1fr}
+:root[data-accent=Green]{--blue:#14603f;--hero:#2c8a5a}:root[data-accent=Purple]{--blue:#4b2e83;--hero:#7a4fc0}
+.hero{background:linear-gradient(135deg,var(--blue),var(--hero,#17704a))}
+header{flex-wrap:nowrap;padding-bottom:10px}header h1{font-size:17px;white-space:nowrap}header h1 img{width:28px;height:28px;margin-right:6px!important}
+#bar{display:flex;align-items:center;white-space:nowrap}#bar button{background:none;border:0;color:#fff;font-size:22px;padding:4px 8px}#bar b{font-size:13px}
+.ic{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em}nav .ic{width:22px;height:22px}
+.row:has([data-act=edit]){cursor:pointer}.row:has([data-act=edit]) .mini,.row:has([data-act=edit]) br{display:none}.row.show:has([data-act=edit]) .mini{display:inline-block}.row.show:has([data-act=edit]) br{display:inline}
+#exp{display:none}
+body.sheet #exp{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:430px;margin:0 auto;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;box-shadow:0 0 0 100vmax #0008;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.fab{position:fixed;z-index:10;right:max(16px,calc(50% - 199px));bottom:calc(80px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:30px;box-shadow:0 4px 14px #0006}
+body.sheet .fab{display:none}main{padding-bottom:80px}
+.empty{text-align:center}.empty>.ic{width:56px;height:56px;color:var(--mute)}
+[aria-pressed=true]{background:var(--blue);color:#fff}
