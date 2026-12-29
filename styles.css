@@ -42,3 +42,6 @@ nav{max-width:430px;margin:0 auto;bottom:0}
 label:has([name=n]){grid-column:1/-1}input:not([type=radio],[type=file]){height:44px}
 body{font-size:15px;line-height:1.4}h1{font-size:20px}h2{font-size:17px}.big,.hero .big{font-size:32px;line-height:1.2}
 label,small,.mini,.chips span{font-size:13px}input,select,button.main,.legend{font-size:16px}nav button{font-size:12px}nav button i{font-size:20px}
+summary{cursor:pointer;font-weight:600}
+summary>span::before{content:'▸ '}details[open]>summary>span::before{content:'▾ '}
+#invest{grid-template-columns:1fr}

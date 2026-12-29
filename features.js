@@ -19,8 +19,23 @@ views.Savings=()=>base.Savings()+'<h2>Goals</h2>'+(db.goals||[]).map(g=>card(row
 views.Summary=()=>{const [y,mo]=M().split('-').map(Number);
   const data=[5,4,3,2,1,0].map(k=>{const d=new Date(y,mo-1-k,1),m=d.toLocaleDateString('en-CA').slice(0,7),spent=sum(inM(db.exp,m)),inc=db.inc[m]||0;return{label:d.toLocaleDateString('en-IN',{month:'short'}),v:[inc,spent,inc?inc-spent:0]}});
   const max=Math.max(1,...data.flatMap(d=>d.v)),col=['#3b7dd8','#e9a23b','#2a9d70'],names=['Income','Spent','Saved'];
-  return base.Summary()+'<h2>Last six months</h2>'+card(`<div style="display:flex;gap:8px;align-items:flex-end">${data.map(d=>`<div style="flex:1;text-align:center"><div style="display:flex;gap:2px;height:120px;align-items:flex-end">${d.v.map((v,i)=>`<div style="flex:1;height:${Math.max(0,v)/max*100}%;background:${col[i]}"></div>`).join('')}</div><small>${d.label}</small></div>`).join('')}</div><p>${names.map((n,i)=>`<span style="border-left:10px solid ${col[i]};padding:0 10px 0 4px">${n}</span>`).join('')}</p>`
+  return base.Summary()+report()+'<h2>Last six months</h2>'+card(`<div style="display:flex;gap:8px;align-items:flex-end">${data.map(d=>`<div style="flex:1;text-align:center"><div style="display:flex;gap:2px;height:120px;align-items:flex-end">${d.v.map((v,i)=>`<div style="flex:1;height:${Math.max(0,v)/max*100}%;background:${col[i]}"></div>`).join('')}</div><small>${d.label}</small></div>`).join('')}</div><p>${names.map((n,i)=>`<span style="border-left:10px solid ${col[i]};padding:0 10px 0 4px">${n}</span>`).join('')}</p>`
     +data.filter(d=>d.v.some(Boolean)).map(d=>row(d.label,`<small>${d.v.map((v,i)=>names[i]+' '+R(v)).join('<br>')}</small>`)).join(''))};
+// CSV export, backup sharing and month-end report.
+function download(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}
+function csv(){const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const rows=[['Date','Category','Note','Amount'],...[...db.exp].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d,x.c,x.n,x.a])];
+  download(new File(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],`bachat-expenses-${today()}.csv`,{type:'text/csv'}))}
+async function share(){const done=()=>{db.backup=Date.now();save();render()};
+  const file=new File([JSON.stringify(db)],`bachat-backup-${today()}.txt`,{type:'text/plain'});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Bachat Book backup'});done()}catch(e){if(e.name!=='AbortError'){download(file);done()}}}
+  else{download(file);done();toast('Backup downloaded')}}
+function report(){const m=M(),[y,mo]=m.split('-').map(Number),prev=new Date(y,mo-2,1).toLocaleDateString('en-CA').slice(0,7);
+  const now=inM(db.exp,m),old=inM(db.exp,prev),t=sum(now),p=sum(old);if(!t)return'';
+  const top=CATS.map(c=>[c,sum(now.filter(x=>x.c===c)),sum(old.filter(x=>x.c===c))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3),big=now.reduce((a,b)=>b.a>a.a?b:a);
+  const diff=(a,b)=>a===b?'same as last month':R(Math.abs(a-b))+(a>b?' more':' less')+' than last month';
+  return `<h2>${m===today().slice(0,7)?'Month so far':'Month-end report'}</h2>`+card(`<p>Spent <b>${R(t)}</b>${p?', '+diff(t,p):'. No expenses last month to compare.'}</p><b>Top spending</b>`
+    +top.map(([c,a,b])=>row(`${ICON[c]} ${c}${p?` <small>${diff(a,b)}</small>`:''}`,R(a))).join('')+row(`Biggest payment <small>${esc(big.n||big.c)}, ${esc(big.d)}</small>`,R(big.a)))}
 // App lock. The PIN hash stays on this device and is not part of backups.
 const PIN='bachat-pin';
 const hash=async p=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bachat:'+p)))].join('.');
@@ -32,13 +47,16 @@ function lock(){if(!getPin()||$('#lock'))return;const d=document.createElement('
   i.oninput=async()=>{if(i.value.length<4)return;if(await hash(i.value)===getPin()){d.remove();apart(false)}else if(i.value.length===6){i.value='';d.querySelector('span').textContent='Wrong PIN'}}}
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000)lock()});
 const plain=render;
-render=()=>{plain();$('#view').insertAdjacentHTML('beforeend',`<h2>App lock</h2>${card(btn('pin','',getPin()?'Turn off PIN':'Set PIN'))}`)};
+render=()=>{plain();
+  if(Date.now()-db.backup>30*864e5&&(db.exp.length||db.tx.length))$('#view').insertAdjacentHTML('afterbegin',card(`⚠️ ${db.backup?'Last backup was '+Math.floor((Date.now()-db.backup)/864e5)+' days ago.':'You have not backed up yet.'}<br>${btn('share','','Share backup')}`));$('#view').insertAdjacentHTML('beforeend',`<h2>Share and export</h2>${card(btn('share','','Share backup')+btn('csv','','Export CSV (Excel)'))}<h2>App lock</h2>${card(btn('pin','',getPin()?'Turn off PIN':'Set PIN'))}`)};
 document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;$('#found').innerHTML=found()}});
 document.addEventListener('submit',e=>{const f=e.target,d=Object.fromEntries(new FormData(f));
   if(f.id==='rec')(db.rec=db.rec||[]).push({id:uid(),n:d.n.trim(),a:+d.a,c:d.c,day:+d.day});
   else if(f.id==='goal')(db.goals=db.goals||[]).push({id:uid(),n:d.n.trim(),target:+d.target,saved:0});
   else return;save();render()});
 document.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const {act,id}=b.dataset;
+  if(act==='share')return share();
+  if(act==='csv')return csv();
   if(act==='recadd'){const r=db.rec.find(x=>x.id===id),m=M(),[y,mo]=m.split('-').map(Number),day=Math.min(r.day,new Date(y,mo,0).getDate());
     if(db.exp.some(x=>x.rid===id&&x.d.startsWith(m)))return;db.exp.push({id:uid(),a:r.a,c:r.c,n:r.n,d:`${m}-${String(day).padStart(2,'0')}`,rid:id});toast('Added ✓')}
   else if(act==='recdel'&&confirm('Stop this recurring expense? Past entries stay.'))db.rec=db.rec.filter(x=>x.id!==id);
