@@ -1,30 +1,29 @@
-// Recurring expenses, search, budget alerts, savings goals, trends and app lock.
+// Search, budget alerts, savings goals, trends and app lock.
 const card=(h)=>`<div class="card">${h}</div>`;
 let query='';
 function alerts(){const l=inM(db.exp,M());return CATS.map(c=>{const b=db.bud[c],s=sum(l.filter(x=>x.c===c));
   return b&&s>=b*.8?`<div class="row ${s>b?'bad':''}">${svg('M12 3l10 18H2z|M12 10v4|M12 18h.1')} ${c}: ${s>b?'over limit':Math.round(s/b*100)+'% used'} (${R(s)} of ${R(b)})</div>`:''}).join('')}
 function found(){const q=query.trim().toLowerCase();if(!q)return'';
-  const l=db.exp.filter(x=>`${x.n} ${x.c} ${x.a} ${x.d}`.toLowerCase().includes(q.replace(/[₹,]/g,''))).sort((a,b)=>b.d.localeCompare(a.d));
-  return `<p><small>${l.length} found, total ${R(sum(l))}${l.length>50?', showing latest 50':''}</small></p>`+l.slice(0,50).map(x=>row(`${esc(x.n||x.c)} <small>${esc(x.d)} ${esc(x.c)}</small><br>${btn('edit',x.id,'Edit')}${btn('del',x.id,'Delete')}`,R(x.a))).join('')}
+  const l=db.exp.filter(x=>`${x.n} ${x.c} ${x.m||''} ${x.a} ${x.d}`.toLowerCase().includes(q.replace(/[₹,]/g,''))).sort((a,b)=>b.d.localeCompare(a.d));
+  return `<p><small>${l.length} found, total ${R(sum(l))}${l.length>50?', showing latest 50':''}</small></p>`+l.slice(0,50).map(x=>row(`${esc(x.n||x.c)} <small>${esc(x.d)} ${esc(x.c)} ${esc(x.m)}</small><br>${btn('edit',x.id,'Edit')}${btn('del',x.id,'Delete')}`,R(x.a))).join('')}
 const base={...views};
 views.Expenses=()=>{let h=base.Expenses();if(imp)return h;
-  const m=M(),rec=db.rec||[],due=m<=today().slice(0,7)?rec.filter(r=>!db.exp.some(x=>x.rid===r.id&&x.d.startsWith(m))):[],a=alerts();
-  const top=(a?card(a):'')+(due.length?card('<b>Recurring, not yet added</b>'+due.map(r=>row(`${esc(r.n)} <small>day ${+r.day}</small><br>${btn('recadd',r.id,'Add')}`,R(r.a))).join('')):'')
-    +card(`<label>Search all months<input id="q" type="search" placeholder="Name, note or amount" value="${esc(query)}"></label><div id="found">${found()}</div>`);
-  return h.replace('<form id="exp">',()=>top+'<form id="exp">')+`<h2>Recurring expenses</h2>`+(rec.length?card(rec.map(r=>row(`${esc(r.n)} <small>${esc(r.c)}, day ${+r.day}</small><br>${btn('recdel',r.id,'Stop')}`,R(r.a))).join('')):'')
-    +`<form id="rec">${field('Name (rent, EMI, bill)','n','required')}${field('Amount (₹)','a',money+' required')}<label>Category<select name="c">${opts(CATS,'Rent')}</select></label>${field('Day of month','day','type="number" min="1" max="31" required')}<button class="main wide">Add recurring</button></form>`};
+  const a=alerts();
+  const top=(a?card(a):'')+card(`<label>Search all months<input id="q" type="search" placeholder="Name, note or amount" value="${esc(query)}"></label><div id="found">${found()}</div>`);
+  return h.replace('<form id="exp">',()=>top+'<form id="exp">')};
 views.Budget=()=>{const a=alerts();return (a?card(a):'')+base.Budget()};
 views.Savings=()=>base.Savings()+'<h2>Goals</h2>'+(db.goals||[]).map(g=>card(row(esc(g.n),`${R(g.saved)} of ${R(g.target)}`)+`<progress max="${+g.target}" value="${+g.saved}"></progress>${g.saved>=g.target?'<p class="good">Goal reached 🎉</p>':''}${btn('goaladd',g.id,'Add money')}${btn('goaldel',g.id,'Delete')}`)).join('')
   +`<form id="goal">${field('Goal name','n','required')}${field('Target (₹)','target',money+' required')}<button class="main wide">Add goal</button></form>`;
 views.Summary=()=>{const [y,mo]=M().split('-').map(Number);
   const data=[5,4,3,2,1,0].map(k=>{const d=new Date(y,mo-1-k,1),m=d.toLocaleDateString('en-CA').slice(0,7),spent=sum(inM(db.exp,m)),inc=db.inc[m]||0;return{label:d.toLocaleDateString('en-IN',{month:'short'}),v:[inc,spent,inc?inc-spent:0]}});
   const max=Math.max(1,...data.flatMap(d=>d.v)),col=['#3b7dd8','#e9a23b','#2a9d70'],names=['Income','Spent','Saved'];
-  return base.Summary()+report()+'<h2>Last six months</h2>'+card(`<div style="display:flex;gap:8px;align-items:flex-end">${data.map(d=>`<div style="flex:1;text-align:center"><div style="display:flex;gap:2px;height:120px;align-items:flex-end">${d.v.map((v,i)=>`<div style="flex:1;height:${Math.max(0,v)/max*100}%;background:${col[i]}"></div>`).join('')}</div><small>${d.label}</small></div>`).join('')}</div><p>${names.map((n,i)=>`<span style="border-left:10px solid ${col[i]};padding:0 10px 0 4px">${n}</span>`).join('')}</p>`
+  const paid=inM(db.exp,M()),ways=[...METHODS,''].map(w=>[w||'Not set',sum(paid.filter(x=>(x.m||'')===w))]).filter(x=>x[1]);
+  return base.Summary()+(ways.length?'<h2>How you paid</h2>'+card(ways.map(([w,a])=>row(w,R(a))).join('')):'')+report()+'<h2>Last six months</h2>'+card(`<div style="display:flex;gap:8px;align-items:flex-end">${data.map(d=>`<div style="flex:1;text-align:center"><div style="display:flex;gap:2px;height:120px;align-items:flex-end">${d.v.map((v,i)=>`<div style="flex:1;height:${Math.max(0,v)/max*100}%;background:${col[i]}"></div>`).join('')}</div><small>${d.label}</small></div>`).join('')}</div><p>${names.map((n,i)=>`<span style="border-left:10px solid ${col[i]};padding:0 10px 0 4px">${n}</span>`).join('')}</p>`
     +data.filter(d=>d.v.some(Boolean)).map(d=>row(d.label,`<small>${d.v.map((v,i)=>names[i]+' '+R(v)).join('<br>')}</small>`)).join(''))};
 // CSV export, backup sharing and month-end report.
 function download(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}
 function csv(){const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  const rows=[['Date','Category','Note','Amount'],...[...db.exp].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d,x.c,x.n,x.a])];
+  const rows=[['Date','Category','Paid by','Note','Amount'],...[...db.exp].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d,x.c,x.m,x.n,x.a])];
   download(new File(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],`bachat-expenses-${today()}.csv`,{type:'text/csv'}))}
 async function share(){const done=()=>{db.backup=Date.now();save();render()};
   const file=new File([JSON.stringify(db)],`bachat-backup-${today()}.txt`,{type:'text/plain'});
@@ -60,16 +59,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.dataset.act==='settings'||b.dataset.act==='closeset'){settings=b.dataset.act==='settings';render();scrollTo(0,0)}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;$('#found').innerHTML=found()}});
 document.addEventListener('submit',e=>{const f=e.target,d=Object.fromEntries(new FormData(f));
-  if(f.id==='rec')(db.rec=db.rec||[]).push({id:uid(),n:d.n.trim(),a:+d.a,c:d.c,day:+d.day});
-  else if(f.id==='goal')(db.goals=db.goals||[]).push({id:uid(),n:d.n.trim(),target:+d.target,saved:0});
+  if(f.id==='goal')(db.goals=db.goals||[]).push({id:uid(),n:d.n.trim(),target:+d.target,saved:0});
   else return;save();render()});
 document.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const {act,id}=b.dataset;
   if(act==='share')return share();
   if(act==='csv')return csv();
-  if(act==='recadd'){const r=db.rec.find(x=>x.id===id),m=M(),[y,mo]=m.split('-').map(Number),day=Math.min(r.day,new Date(y,mo,0).getDate());
-    if(db.exp.some(x=>x.rid===id&&x.d.startsWith(m)))return;db.exp.push({id:uid(),a:r.a,c:r.c,n:r.n,d:`${m}-${String(day).padStart(2,'0')}`,rid:id});toast('Added ✓')}
-  else if(act==='recdel'&&confirm('Stop this recurring expense? Past entries stay.'))db.rec=db.rec.filter(x=>x.id!==id);
-  else if(act==='goaladd'){const n=+prompt('Amount to add in ₹ (minus to take out)');if(!n)return;const g=db.goals.find(x=>x.id===id);g.saved=Math.max(0,g.saved+n)}
+  if(act==='goaladd'){const n=+prompt('Amount to add in ₹ (minus to take out)');if(!n)return;const g=db.goals.find(x=>x.id===id);g.saved=Math.max(0,g.saved+n)}
   else if(act==='goaldel'&&confirm('Delete this goal?'))db.goals=db.goals.filter(x=>x.id!==id);
   else if(act==='pin'){
     if(getPin()){const p=prompt('Enter your current PIN to turn it off');if(p===null)return;if(await hash(p)!==getPin())return alert('Wrong PIN.');localStorage.removeItem(PIN)}

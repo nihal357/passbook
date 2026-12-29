@@ -21,11 +21,11 @@ Use **‹ ›** at the top to change month.
 
 ## Expenses
 
-- **Add:** tap **+**, enter the amount, pick a category and tap **Add expense**.
+- **Add:** tap **+**, enter the amount, pick a category and how you paid, then tap **Add expense**.
 - **Edit or delete:** tap a payment to show the buttons.
 - **View:** tap a date to open or close it.
 - **Search:** type a name, note or amount. It searches all months.
-- **Recurring:** add rent, EMI or bills at the bottom. Each month, tap **Add** when due. Nothing is added automatically. **Stop** ends it and keeps past entries.
+- **Paid by:** choose UPI, cash, card or bank transfer. **Summary** shows the total for each.
 
 ## Import a PhonePe statement
 
