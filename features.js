@@ -48,7 +48,16 @@ function lock(){if(!getPin()||$('#lock'))return;const d=document.createElement('
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000)lock()});
 const plain=render;
 render=()=>{plain();
-  if(Date.now()-db.backup>30*864e5&&(db.exp.length||db.tx.length))$('#view').insertAdjacentHTML('afterbegin',card(`⚠️ ${db.backup?'Last backup was '+Math.floor((Date.now()-db.backup)/864e5)+' days ago.':'You have not backed up yet.'}<br>${btn('share','','Share backup')}`));$('#view').insertAdjacentHTML('beforeend',`<h2>Share and export</h2>${card(btn('share','','Share backup')+btn('csv','','Export CSV (Excel)'))}<h2>App lock</h2>${card(btn('pin','',getPin()?'Turn off PIN':'Set PIN'))}`)};
+  if(Date.now()-db.backup>30*864e5&&(db.exp.length||db.tx.length))$('#view').insertAdjacentHTML('afterbegin',card(`⚠️ ${db.backup?'Last backup was '+Math.floor((Date.now()-db.backup)/864e5)+' days ago.':'You have not backed up yet.'}<br>${btn('share','','Share backup')}`));  if(!settings)return;
+  const group=(title,h,note='')=>`<h2>${title}</h2>${note?`<p><small>${note}</small></p>`:''}${card(h)}`;
+  $('#view').innerHTML=`<div class="row"><b>Settings</b>${btn('closeset','','✕ Close')}</div>`
+    +group('Backup',btn('share','','Share backup')+btn('export','','Export backup')+btn('import','','Import backup')+'<input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>','Saves all your data, except the PIN.')
+    +group('Excel',btn('csv','','Export expenses as CSV'))+group('Privacy',btn('pin','',getPin()?'Turn off PIN':'Set PIN'));
+  document.querySelectorAll('nav [aria-current]').forEach(b=>b.removeAttribute('aria-current'))};
+let settings=false;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab&&settings){settings=false;render()}
+  else if(b.dataset.act==='settings'||b.dataset.act==='closeset'){settings=b.dataset.act==='settings';render();scrollTo(0,0)}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;$('#found').innerHTML=found()}});
 document.addEventListener('submit',e=>{const f=e.target,d=Object.fromEntries(new FormData(f));
   if(f.id==='rec')(db.rec=db.rec||[]).push({id:uid(),n:d.n.trim(),a:+d.a,c:d.c,day:+d.day});

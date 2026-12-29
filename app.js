@@ -47,7 +47,7 @@ return hero('Invested this month',sum(list),'Total so far: '+R(sum(db.tx)+before
 const dq=matchMedia('(prefers-color-scheme: dark)');
 function theme(){const t=['Light','Dark'].includes(db.theme)?db.theme:'Auto';$('#theme').value=t;document.documentElement.dataset.theme=t==='Dark'||(t==='Auto'&&dq.matches)?'dark':'light'}
 dq.addEventListener('change',theme);
-function render(){theme();$('#view').innerHTML=(broken?'<p class="bad">Saved data could not be read. Import a backup.</p>':'')+views[tab]()+`<h2>Backup</h2><div class="card">${btn('export','','Export backup')}${btn('import','','Import backup')}<input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden></div>`;
+function render(){theme();$('#view').innerHTML=(broken?'<p class="bad">Saved data could not be read. Import a backup.</p>':'')+views[tab]();
 $('#nav').innerHTML=Object.keys(views).map(n=>`<button data-tab="${n}" ${n===tab?'aria-current="page"':''}><i aria-hidden="true">${ICON[n]}</i>${n}</button>`).join('')}
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f));
 if(f.id==='exp'){const x={id:edit||uid(),a:+d.a,d:d.d,c:d.c,n:d.n.trim()};if(!(x.a>0))return alert('Enter an amount above zero.');const old=db.exp.find(y=>y.id===x.id);db.exp=db.exp.filter(y=>y.id!==x.id).concat({...old,...x});$('#month').value=x.d.slice(0,7)}
