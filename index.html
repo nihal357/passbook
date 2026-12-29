@@ -1,6 +1,6 @@
 <!doctype html><html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Money Passbook</title><link rel="manifest" href="manifest.webmanifest">
+<title>Bachat Book</title><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#173a5e">
 <style>
 :root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14263a;--mute:#5b6b78;--line:#c9d8d6;--blue:#173a5e;--good:#17704a;--bad:#b3362c}
@@ -38,8 +38,17 @@ nav button i{display:block;font-style:normal;font-size:21px}nav button{padding:8
 #toast.on{opacity:1}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body{min-height:100vh;background:radial-gradient(circle at 100% 0,#d9f2e6 0,transparent 45%),radial-gradient(circle at 0 45%,#e3eefc 0,transparent 50%),radial-gradient(circle at 90% 100%,#fdf0dc 0,transparent 45%),#fbfcfa;background-attachment:fixed}
 :root[data-theme=dark] body{background:radial-gradient(circle at 100% 0,#173a32 0,transparent 45%),radial-gradient(circle at 0 45%,#182e48 0,transparent 50%),radial-gradient(circle at 90% 100%,#332a20 0,transparent 45%),#0f1822;background-attachment:fixed}
+@media(min-width:600px){
+html{background:#d5dee3}:root[data-theme=dark]{background:#05090e}
+body{max-width:430px;min-height:calc(100vh - 32px);margin:16px auto;border-radius:20px;box-shadow:0 8px 32px #0004}
+header{border-radius:20px 20px 0 0}
+nav{max-width:430px;margin:0 auto;bottom:0}
+}
+label:has([name=n]){grid-column:1/-1}input:not([type=radio],[type=file]){height:44px}
+body{font-size:15px;line-height:1.4}h1{font-size:20px}h2{font-size:17px}.big,.hero .big{font-size:32px;line-height:1.2}
+label,small,.mini,.chips span{font-size:13px}input,select,button.main,.legend{font-size:16px}nav button{font-size:12px}nav button i{font-size:20px}
 </style></head><body>
-<header><h1><img src="icon-192.png" alt="" width="34" height="34" style="vertical-align:middle;border-radius:8px;margin-right:8px">Money Passbook</h1><span><select id="theme" aria-label="Appearance"><option>Auto</option><option>Light</option><option>Dark</option></select> <input type="month" id="month" aria-label="Month"></span></header>
+<header><h1><img src="icon-192.png" alt="" width="34" height="34" style="vertical-align:middle;border-radius:8px;margin-right:8px">Bachat Book</h1><span><select id="theme" aria-label="Appearance"><option>Auto</option><option>Light</option><option>Dark</option></select> <input type="month" id="month" aria-label="Month"></span></header>
 <main id="view"></main><nav id="nav"></nav><div id="toast" role="status"></div>
 <script>
 const KEY='passbook-v1',CATS=['Food','Groceries','Rent','Travel','Bills','Shopping','Health','Education','EMI','Other'],TYPES=['SIP / Mutual fund','Stocks','FD','RD','PPF','NPS','Gold','Other'];
@@ -118,7 +127,7 @@ if(ev.target.id!=='file'||!ev.target.files[0])return;
 try{const n=JSON.parse(await ev.target.files[0].text());
 if(n.v!==1||![n.exp,n.inv,n.tx].every(Array.isArray)||![...n.exp,...n.tx].every(x=>typeof x.d==='string'&&Number.isFinite(x.a)))throw 0;
 if(!confirm('Replace everything on this phone with this backup?'))return;
-db={...blank(),...n};broken=false;save();render();alert('Backup imported.')}catch(e){alert('This is not a valid Money Passbook backup.')}});
+db={...blank(),...n};broken=false;save();render();alert('Backup imported.')}catch(e){alert('This is not a valid Bachat Book backup.')}});
 $('#month').value=today().slice(0,7);render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 navigator.storage?.persist?.();
