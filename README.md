@@ -53,6 +53,12 @@ The top card shows what’s left and, for the current month, about how much you 
 
 Enter the amount, type and date, then tap **Add**. **Same as last month?** repeats an entry with one tap. **Remove** deletes an entry.
 
+## Trips
+
+Tap the paper-plane icon at the top. Create a trip with your budget, then add its expenses. Add friends’ names for a group trip: type who paid (a new name is added to the trip and shares that cost) and choose who shares each cost, then use **Settle up** and **Share summary**. To correct an expense, delete it and add it again.
+
+Trip expenses are **not** counted in monthly Expenses, Budget, Savings or Summary. Untick trip payments when importing a PhonePe statement. Backups include trips; the CSV export doesn’t.
+
 ## Backup and restore
 
 Your data exists only on your device. Clearing app or browser data, removing the app or losing the phone can erase it.
@@ -91,6 +97,7 @@ The app locks when opened, or after more than a minute away. There is no “forg
 | `styles.css` | Design |
 | `app.js` | Main features |
 | `features.js` | Extra features and design behaviour |
+| `trips.js` | Trip budgets |
 | `import.js` | PhonePe import |
 | `pdf.min.mjs`, `pdf.worker.min.mjs` | PDF reader (PDF.js, by Mozilla) |
 | `sw.js` | Offline use |
