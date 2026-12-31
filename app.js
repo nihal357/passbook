@@ -80,7 +80,7 @@ if(!fresh.length)return alert(all.length?'All these payments are already added.'
 imp=fresh.map(x=>({...x,c:CATS.includes(db.payee?.[x.n])?db.payee[x.n]:'Other',use:!db.exp.some(e=>!e.ref&&e.d===x.d&&e.a===x.a)}));tab='Expenses';render()}catch(e){alert('Could not read this PDF.')}return}
 if(ev.target.id!=='file'||!ev.target.files[0])return;
 try{const n=JSON.parse(await ev.target.files[0].text());
-if(n.v!==1||![n.exp,n.inv,n.tx].every(Array.isArray)||![...n.exp,...n.tx].every(x=>typeof x.d==='string'&&Number.isFinite(x.a)))throw 0;
+if(n.v!==1||![n.exp,n.inv,n.tx].every(Array.isArray)||![...n.exp,...n.tx].every(x=>typeof x.d==='string'&&Number.isFinite(x.a))||!okTrips(n.trips))throw 0;
 if(!confirm('Replace everything on this phone with this backup?'))return;
 db={...blank(),...n};broken=false;save();render();alert('Backup imported.')}catch(e){alert('This is not a valid Bachat Book backup.')}});
 $('#month').value=today().slice(0,7);render();
