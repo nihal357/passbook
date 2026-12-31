@@ -40,14 +40,14 @@ const PIN='bachat-pin';
 const hash=async p=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bachat:'+p)))].join('.');
 const getPin=()=>{try{return localStorage.getItem(PIN)}catch(e){return null}};
 function lock(){if(!getPin()||$('#lock'))return;const d=document.createElement('div');d.id='lock';
-  d.style.cssText='position:fixed;inset:0;z-index:99;background:#173a5e;color:#fff;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center';
+  d.style.cssText='position:fixed;inset:0;z-index:99;background:#0f766e;color:#fff;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center';
   d.innerHTML='<b>Bachat Book is locked</b><input type="password" inputmode="numeric" maxlength="6" aria-label="PIN" placeholder="PIN"><span role="status"></span>';
   document.body.append(d);const i=d.querySelector('input'),apart=on=>['header','main','nav'].forEach(s=>$(s).inert=on);apart(true);i.focus();
   i.oninput=async()=>{if(i.value.length<4)return;if(await hash(i.value)===getPin()){d.remove();apart(false)}else if(i.value.length===6){i.value='';d.querySelector('span').textContent='Wrong PIN'}}}
 let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000)lock()});
 const plain=render;
 render=()=>{plain();
-  if(Date.now()-db.backup>30*864e5&&(db.exp.length||db.tx.length))$('#view').insertAdjacentHTML('afterbegin',card(`${svg('M12 3l10 18H2z|M12 10v4|M12 18h.1')} ${db.backup?'Last backup was '+Math.floor((Date.now()-db.backup)/864e5)+' days ago.':'You have not backed up yet.'}<br>${btn('share','','Share backup')}`));  if(!settings)return;
+  if(Date.now()-db.backup>30*864e5&&(db.exp.length||db.tx.length||(db.trips||[]).some(t=>t.exp.length)))$('#view').insertAdjacentHTML('afterbegin',(h=>`<div class="card backup">${h}</div>`)(`${svg('M12 3l10 18H2z|M12 10v4|M12 18h.1')} ${db.backup?'Last backup was '+Math.floor((Date.now()-db.backup)/864e5)+' days ago.':'You have not backed up yet.'}<br>${btn('share','','Share backup')}`));  if(!settings)return;
   const group=(title,h,note='')=>`<h2>${title}</h2>${note?`<p><small>${note}</small></p>`:''}${card(h)}`;
   $('#view').innerHTML=`<div class="row"><b>Settings</b>${btn('closeset','','✕ Close')}</div>`
     +group('Backup',btn('share','','Share backup')+btn('export','','Export backup')+btn('import','','Import backup')+'<input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>','Saves all your data, except the PIN.')
@@ -87,20 +87,23 @@ function empty(text,label,go){const el=[...document.querySelectorAll('#view .car
   el.classList.add('empty');el.innerHTML=`${svg('M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z|M5 19a2 2 0 0 1 2-2h12|M9 8h6')}<p>${text.replace(' above','')}</p><button type="button" class="main" data-go="${go}">${label}</button>`}
 function decorate(){const [y,m]=M().split('-').map(Number);
   $('#mlabel').textContent=new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'short',year:'numeric'});
-  document.documentElement.dataset.accent=db.accent||'Blue';
+  document.documentElement.dataset.accent=db.accent||'Teal';
   const form=$('#exp'),on=tab==='Expenses'&&!settings&&!imp;if(!on||!form)sheet=false;
   document.body.classList.toggle('sheet',sheet);
   if(form)form.insertAdjacentHTML('afterbegin',`<div class="wide row"><b>${edit?'Edit expense':'Add expense'}</b><button type="button" class="mini" data-go="close">✕ Close</button></div>`);
   if(on)$('#view').insertAdjacentHTML('beforeend','<button type="button" class="fab" data-go="add" aria-label="Add expense">'+svg('M12 5v14|M5 12h14')+'</button>');
-  document.querySelectorAll('#view .row').forEach(r=>{if(r.querySelector('[data-act=edit]'))r.tabIndex=0});
+  document.querySelectorAll('#view .row').forEach(r=>{if(r.querySelector('[data-act$=edit]'))r.tabIndex=0});
   empty('No expenses yet. Add your first one above.','Add expense','add');
   empty('No expenses this month.','Add expense','add');
   empty('Nothing added for this month.','Add investment','invest');
   empty('Enter this month’s income to see your savings.','Enter income','inc');
+  const hero=$('#view .hero');
+  if(on&&hero){const l=inM(db.exp,M()),by=CATS.map(c=>[c,sum(l.filter(x=>x.c===c))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+    if(by.length)hero.insertAdjacentHTML('afterend',`<div class="cats">${by.map(([c,a])=>`<button type="button" data-act="cat" data-id="${c}">${ICON[c]}<span>${c}</span><b>${R(a)}</b></button>`).join('')}</div>`)}
   if(settings){const pick=(title,attr,list,cur)=>`<h2>${title}</h2><div class="card">${list.map(v=>`<button type="button" class="mini" data-${attr}="${v}" aria-pressed="${v===cur}">${v}</button>`).join('')}</div>`;
-    $('#view').insertAdjacentHTML('beforeend',pick('Appearance','look',['Auto','Light','Dark'],db.theme||'Auto')+pick('Colour','accent',['Blue','Green','Purple'],db.accent||'Blue'))}}
+    $('#view').insertAdjacentHTML('beforeend',pick('Appearance','look',['Auto','Light','Dark'],db.theme||'Auto')+pick('Colour','accent',['Teal','Blue','Green','Purple'],db.accent||'Teal'))}}
 const before=render;render=()=>{before();decorate()};
-const toRow=e=>e.target.closest('.row')?.querySelector('[data-act=edit]')&&e.target.closest('.row');
+const toRow=e=>e.target.closest('.row')?.querySelector('[data-act$=edit]')&&e.target.closest('.row');
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('row'))toRow(e).classList.toggle('show');
   if(e.key==='Escape'&&sheet){sheet=false;edit=null;render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');

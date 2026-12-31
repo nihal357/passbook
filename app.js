@@ -7,7 +7,7 @@ const hero=(label,n,extra='')=>`<div class="hero">${label}<div class="big">${R(n
 const METHODS=['UPI','Cash','Debit card','Credit card','Bank transfer','Other'];
 const blank=()=>({v:1,exp:[],inc:{},bud:{},inv:[],tx:[],backup:0});
 const $=s=>document.querySelector(s),today=()=>new Date().toLocaleDateString('en-CA'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const R=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
+const R=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:Math.round(n*100)%100?2:0,maximumFractionDigits:2}).format(n);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const sum=a=>a.reduce((t,x)=>t+Math.round(x.a*100),0)/100;
 let db=blank(),broken=false,tab='Expenses',edit=null;
