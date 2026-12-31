@@ -101,3 +101,11 @@ button.main,.mini{border-radius:14px}
 nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:0;border-radius:28px;box-shadow:0 4px 18px #0003}
 nav button{border-radius:22px}nav button[aria-current=page]{box-shadow:none;background:var(--tint);color:var(--strong)}
 .fab{bottom:calc(100px + env(safe-area-inset-bottom))}
+
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:18px;padding:4px;margin-bottom:12px}.tabs button{flex:1;border:0;background:none;color:inherit;border-radius:14px;min-height:44px}.tabs [aria-pressed=true]{background:var(--tint);color:var(--strong);font-weight:700}
+.tk{display:block;width:100%;text-align:left;border:0;padding:0;margin-bottom:12px;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 6px 18px #0000000f}.tk>span{display:block;padding:12px 16px}.tk>span+span{border-top:2px dashed var(--line)}.tk b,.tk small{display:block}.tk b{font-size:18px}.tk strong{display:block;font-size:28px;color:var(--strong)}
+.face{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#fff;font-style:normal;font-weight:700;margin-right:8px;vertical-align:middle}
+.get{color:var(--good)}.owe{color:var(--bad)}.card .big.get,.card .big.owe{font-size:26px;font-weight:700}.card .big{font-size:22px;padding-top:8px}
+#texp details summary{min-height:36px;cursor:pointer}#texp details label{display:block;margin-top:8px}#texp details input,#texp details select{width:100%}
+.pair{display:flex;gap:10px;margin:12px 0}.pair .mini{flex:1;min-height:48px;margin:0}
+.danger{margin-top:36px;text-align:center}.danger .mini{color:var(--bad)}

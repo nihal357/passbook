@@ -22,7 +22,8 @@ views.Summary=()=>{const [y,mo]=M().split('-').map(Number);
     +data.filter(d=>d.v.some(Boolean)).map(d=>row(d.label,`<small>${d.v.map((v,i)=>names[i]+' '+R(v)).join('<br>')}</small>`)).join(''))};
 // CSV export, backup sharing and month-end report.
 function download(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}
-function csv(){const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+function csv(){
   const rows=[['Date','Category','Paid by','Note','Amount'],...[...db.exp].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d,x.c,x.m,x.n,x.a])];
   download(new File(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],`bachat-expenses-${today()}.csv`,{type:'text/csv'}))}
 async function share(){const done=()=>{db.backup=Date.now();save();render()};
