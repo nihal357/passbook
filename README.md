@@ -55,7 +55,7 @@ Enter the amount, type and date, then tap **Add**. **Same as last month?** repea
 
 ## Trips
 
-Tap **Trips** (suitcase icon) at the top, then open a trip and tap **Add trip expense**. A trip has **Overview**, **Expenses** and, for groups, **Settle up** tabs. Create a trip with your budget, then add its expenses. Add friends’ names for a group trip: type who paid (a new name is added to the trip and shares that cost) and choose who shares each cost, then use **Settle up** and **Share summary**. The app asks before adding a new name. To remove a friend, first delete the expenses that include them, then tap **Remove**. Tap an expense to **Edit** or **Delete** it. **Download report** saves one trip as a CSV file. **Close trip** moves it to **Past trips**; **Reopen trip** brings it back.
+Tap **Trips** (suitcase icon) at the top, then open a trip and tap **Add trip expense**. A trip has **Overview**, **Expenses** and, for groups, **Settle up** tabs. Create a trip with your budget, then add its expenses. Add friends’ names for a group trip: type who paid (a new name is added to the trip and shares that cost) and choose who shares each cost, then use **Settle up** and **Share summary**. The app asks before adding a new name. To remove a friend, first delete the expenses that include them, then tap **Remove**. Tap an expense to **Edit** or **Delete** it. **Edit trip** changes the name, dates, budget and category limits. **Download report** saves one trip as a CSV file. **Close trip** moves it to **Past trips**; **Reopen trip** brings it back.
 
 Trip expenses are **not** counted in monthly Expenses, Budget, Savings or Summary. Untick trip payments when importing a PhonePe statement. Backups include trips; the CSV export doesn’t.
 

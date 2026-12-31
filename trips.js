@@ -61,7 +61,7 @@ function tripPage(t){const r=tally(t),left=t.budget-r.mine,x=t.exp.find(e=>e.id=
   ${cats.length?`<h2>Where it went</h2><div class="card">${cats.map(([c,s,l])=>row(`${ICON[c]||ICON.Other} ${c}`,R(s)+(l?` <small>of ${R(l)}</small>`:''))+(l?meter(s,l,s>l?'over':s>=l*.8?'near':'ok'):'')).join('')}</div>`:''}
   ${add}
   <div class="pair">${btn('tcsv','','Download report')}${t.closed?'':btn('tfinish','','Close trip')}</div>
-  ${t.closed?'':`<details class="card"><summary>Change budget</summary><form id="tbud">${field('Your budget (₹)','budget',money+' required',t.budget)}${limits(t)}<button class="main wide">Save</button></form></details>`}
+  ${t.closed?'':`<details class="card"><summary>Edit trip</summary><form id="tbud">${field('Trip name','n','required',t.n)}${field('Start date','from','type="date"',t.from)}${field('End date','to','type="date"',t.to)}${field('Your budget (₹)','budget',money+' required',t.budget)}${limits(t)}<button class="main wide">Save changes</button></form></details>`}
   <div class="danger">${btn('tdel',t.id,'Delete trip')}</div>`}
 const go=document.createElement('button');go.type='button';go.dataset.trip='';go.setAttribute('aria-label','Trips');
 go.innerHTML=svg('M4 8h16v12H4z|M9 8V4h6v4|M8 8v12|M16 8v12')+'<span>Trips</span>';$('#bar [data-act=settings]').before(go);
@@ -75,6 +75,10 @@ const day=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',mont
 function each(){const f=$('#texp'),o=$('#each');if(!f||!o)return;const n=f.querySelectorAll('.chips input:checked').length;
   o.textContent=n?`${R((+f.elements.a.value||0)/n)} each, ${n} ${n>1?'people':'person'}`:'Pick at least one person.'}
 document.addEventListener('input',e=>{if(e.target.closest('#texp'))each()});
+// Runs first, so a rejected trip edit stays filled in.
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='tbud')return;const d=Object.fromEntries(new FormData(f));
+  const error=!d.n.trim()?'Enter a trip name.':d.from&&d.to&&d.to<d.from?'The end date is before the start date.':'';
+  if(error){e.preventDefault();e.stopImmediatePropagation();alert(error)}},true);
 // Runs first, so a rejected or cancelled expense stays filled in.
 document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='texp')return;
   const r=readExp(trips().find(x=>x.id===trip),Object.fromEntries(new FormData(f)));
@@ -84,7 +88,7 @@ document.addEventListener('submit',e=>{const f=e.target,d=Object.fromEntries(new
   const cl=()=>Object.fromEntries(TCATS.map(c=>[c,+d['c_'+c]||0]));
   if(f.id==='trip'){const names=[...new Set(d.people.split(',').map(s=>s.trim()).filter(s=>s&&s.toLowerCase()!=='you'))];
     trip=uid();view='o';newTrip=false;trips().push({id:trip,n:d.n.trim(),budget:+d.budget,from:d.from,to:d.to,group:names.length>0,people:['You',...names],cats:cl(),exp:[]})}
-  else if(f.id==='tbud'){t.budget=+d.budget;t.cats=cl()}
+  else if(f.id==='tbud'){t.n=d.n.trim();t.from=d.from;t.to=d.to;t.budget=+d.budget;t.cats=cl()}
   else if(f.id==='texp'){const {by,split,isNew}=readExp(t,d);if(isNew)t.people.push(by);
     const x={id:editing||uid(),a:+d.a,c:d.c,m:d.m,d:d.d,n:d.n.trim(),by,split},i=t.exp.findIndex(e=>e.id===x.id);
     if(i<0)t.exp.push(x);else t.exp[i]=x;adding=false;editing=null}
