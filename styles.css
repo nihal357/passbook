@@ -116,3 +116,9 @@ header h1,header h1 img{transition:font-size .2s,width .2s,height .2s}
 header.slim{gap:4px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:8px;border-radius:0 0 20px 20px}
 header.slim h1{font-size:21px}header.slim h1 img{width:28px;height:28px}
 @media(prefers-reduced-motion:reduce){header,header h1,header h1 img{transition:none}}
+/* Soft-tint category icons */
+.ic[data-cat=Food]{--c:#c2520a}.ic[data-cat=Groceries]{--c:#237a35}.ic[data-cat=Rent]{--c:#8a5a36}.ic[data-cat=Travel]{--c:#1767b3}.ic[data-cat=Bills]{--c:#8a6d00}.ic[data-cat=Shopping]{--c:#b0307a}.ic[data-cat=Health]{--c:#c92a5a}.ic[data-cat=Education]{--c:#0b7285}.ic[data-cat=EMI]{--c:#4c5fd5}.ic[data-cat=Other]{--c:#5f6b7a}.ic[data-cat=Stay]{--c:#7048e8}.ic[data-cat=Activities]{--c:#a03aa8}
+.ic[data-cat]{color:var(--c,inherit)}
+.row>span>.ic:first-child,.cats .ic{color:var(--c,var(--strong));background:color-mix(in srgb,var(--c,var(--strong)) 14%,transparent)}
+:root[data-theme=dark] .ic[data-cat]{color:color-mix(in srgb,var(--c,currentColor) 50%,#fff)}
+:root[data-theme=dark] :is(.row>span>.ic:first-child,.cats .ic){background:color-mix(in srgb,var(--c,var(--strong)) 30%,transparent)}

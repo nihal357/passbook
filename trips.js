@@ -71,6 +71,7 @@ const under=render;render=()=>{if(trip!==null){sheet=false;settings=false}under(
   if(trip===null)return;const t=trips().find(x=>x.id===trip);$('#view').innerHTML=t?tripPage(t):tripList();each();
   document.querySelectorAll('nav [aria-current]').forEach(b=>b.removeAttribute('aria-current'))};
 ICON.Stay=svg('M3 6v14|M3 16h18v4|M3 11h14a4 4 0 0 1 4 4v1');ICON.Activities=svg('M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z');
+for(const k in ICON)ICON[k]=ICON[k].replace('<svg ',`<svg data-cat="${k}" `); // lets styles.css colour each category
 const nice=d=>d?new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
 let adding=false,editing=null,view='o',newTrip=false;
 const day=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'});
