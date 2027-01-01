@@ -66,6 +66,8 @@ function tripPage(t){const r=tally(t),left=t.budget-r.mine,x=t.exp.find(e=>e.id=
 const go=document.createElement('button');go.type='button';go.dataset.trip='';go.setAttribute('aria-label','Trips');
 go.innerHTML=svg('M4 8h16v12H4z|M9 8V4h6v4|M8 8v12|M16 8v12')+'<span>Trips</span>';$('#bar [data-act=settings]').before(go);
 const under=render;render=()=>{if(trip!==null){sheet=false;settings=false}under();document.body.classList.toggle('trip',trip!==null);
+  // Remembered for this session only, so a refresh stays on the same trip screen.
+  try{trip===null?sessionStorage.removeItem('bb-trip'):sessionStorage.setItem('bb-trip',JSON.stringify([trip,view]))}catch{}
   if(trip===null)return;const t=trips().find(x=>x.id===trip);$('#view').innerHTML=t?tripPage(t):tripList();each();
   document.querySelectorAll('nav [aria-current]').forEach(b=>b.removeAttribute('aria-current'))};
 ICON.Stay=svg('M3 6v14|M3 16h18v4|M3 11h14a4 4 0 0 1 4 4v1');ICON.Activities=svg('M12 3l3 6 6 1-4.500 4 1 7-5.500-3-5.500 3 1-7L3 10l6-1z');
@@ -109,4 +111,5 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(act==='tshare'){const r=tally(t),text=[t.n,'Total: '+R(r.total),...t.people.map(p=>`${p==='You'?'Me':p}: share ${R(r.share[p]/100)}`),...r.pay.map(([a,c,v])=>`${a==='You'?'I':a} → ${c==='You'?'me':c}: ${R(v)}`)].join('\n');
     try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('Summary copied')}}catch(x){}return}
   else return;save();render()});
+try{const at=JSON.parse(sessionStorage.getItem('bb-trip'));if(at)[trip,view]=at}catch{}
 render();

@@ -86,3 +86,7 @@ db={...blank(),...n};broken=false;save();render();alert('Backup imported.')}catc
 $('#month').value=today().slice(0,7);render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 navigator.storage?.persist?.();
+
+// Slim header once scrolled. Two different limits stop it flickering.
+addEventListener('scroll',()=>{const h=document.querySelector('header'),slim=h.classList.contains('slim');
+  if(scrollY>70&&!slim)h.classList.add('slim');else if(scrollY<10&&slim)h.classList.remove('slim')},{passive:true});

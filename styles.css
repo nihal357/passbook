@@ -109,3 +109,10 @@ nav button{border-radius:22px}nav button[aria-current=page]{box-shadow:none;back
 #texp details summary{min-height:36px;cursor:pointer}#texp details label{display:block;margin-top:8px}#texp details input,#texp details select{width:100%}
 .pair{display:flex;gap:10px;margin:12px 0}.pair .mini{flex:1;min-height:48px;margin:0}
 .danger{margin-top:36px;text-align:center}.danger .mini{color:var(--bad)}
+header h1{font-size:25px}header h1 img{width:36px;height:36px}
+/* Header stays on screen and slims down while scrolling */
+header{position:sticky;top:0;z-index:5;transition:padding .2s,gap .2s}
+header h1,header h1 img{transition:font-size .2s,width .2s,height .2s}
+header.slim{gap:4px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:8px;border-radius:0 0 20px 20px}
+header.slim h1{font-size:16px}header.slim h1 img{width:20px;height:20px}
+@media(prefers-reduced-motion:reduce){header,header h1,header h1 img{transition:none}}
