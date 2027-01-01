@@ -114,5 +114,5 @@ header h1{font-size:25px}header h1 img{width:36px;height:36px}
 header{position:sticky;top:0;z-index:5;transition:padding .2s,gap .2s}
 header h1,header h1 img{transition:font-size .2s,width .2s,height .2s}
 header.slim{gap:4px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:8px;border-radius:0 0 20px 20px}
-header.slim h1{font-size:16px}header.slim h1 img{width:20px;height:20px}
+header.slim h1{font-size:21px}header.slim h1 img{width:28px;height:28px}
 @media(prefers-reduced-motion:reduce){header,header h1,header h1 img{transition:none}}
